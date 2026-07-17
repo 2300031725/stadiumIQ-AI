@@ -1,0 +1,25 @@
+# Version Control Ignore Rules
+
+# Python Caches & Environments
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+env/
+venv/
+backend/data/
+
+# Node packages and builds
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# IDE & OS Caches
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Environmental Secrets
+.env
