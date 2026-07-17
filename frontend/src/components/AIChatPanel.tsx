@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { API_BASE } from '../config';
 import { Mic, MicOff, Volume2, Send, HelpCircle, Sparkles } from 'lucide-react';
 
 interface ChatMessage {
@@ -131,7 +132,7 @@ export const AIChatPanel: React.FC<ChatPanelProps> = ({
 
     try {
       // Connect to FastAPI AI Router
-      const response = await fetch('http://localhost:8000/api/v1/ai/chat', {
+      const response = await fetch(`${API_BASE}/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

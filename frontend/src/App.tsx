@@ -9,7 +9,7 @@ import {
   ChevronRight, LogOut, Sparkles, Accessibility
 } from 'lucide-react';
 
-const API_BASE = 'http://localhost:8000/api/v1';
+import { API_BASE } from './config';
 
 export default function App() {
   // Auth state

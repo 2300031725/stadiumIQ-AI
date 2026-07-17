@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '../config';
 import { ShieldAlert, Award, UserCheck, Flame, Send, Check } from 'lucide-react';
 
 interface Incident {
@@ -58,7 +59,7 @@ export const OrganizerDashboard: React.FC<OrganizerProps> = ({
 
   const fetchVolunteers = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/v1/volunteers/list');
+      const res = await fetch(`${API_BASE}/volunteers/list`);
       const data = await res.json();
       setVolunteers(data);
     } catch (e) {
@@ -68,7 +69,7 @@ export const OrganizerDashboard: React.FC<OrganizerProps> = ({
 
   const fetchRecommendations = async () => {
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/volunteers/recommendations?stadium_state=${stadiumState}`);
+      const res = await fetch(`${API_BASE}/volunteers/recommendations?stadium_state=${stadiumState}`);
       const data = await res.json();
       setRecommendations(data.recommendations || []);
     } catch (e) {
@@ -86,7 +87,7 @@ export const OrganizerDashboard: React.FC<OrganizerProps> = ({
     if (!selectedIncident || !selectedVolunteer) return;
     setIsDispatching(true);
     try {
-      const response = await fetch(`http://localhost:8000/api/v1/incidents/${selectedIncident}/dispatch?volunteer_name=${encodeURIComponent(selectedVolunteer)}`, {
+      const response = await fetch(`${API_BASE}/incidents/${selectedIncident}/dispatch?volunteer_name=${encodeURIComponent(selectedVolunteer)}`, {
         method: 'POST'
       });
       if (response.ok) {
@@ -104,7 +105,7 @@ export const OrganizerDashboard: React.FC<OrganizerProps> = ({
 
   const handleResolve = async (incidentId: string) => {
     try {
-      const response = await fetch(`http://localhost:8000/api/v1/incidents/${incidentId}/resolve`, {
+      const response = await fetch(`${API_BASE}/incidents/${incidentId}/resolve`, {
         method: 'POST'
       });
       if (response.ok) {
@@ -121,7 +122,7 @@ export const OrganizerDashboard: React.FC<OrganizerProps> = ({
     setIsReporting(true);
     try {
       // Use current user location or stadium center
-      const response = await fetch('http://localhost:8000/api/v1/incidents/report', {
+      const response = await fetch(`${API_BASE}/incidents/report`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
