@@ -47,19 +47,23 @@ STADIUM_METRICS = {
     ]
 }
 
+# Simple cache dictionary for metrics simulation optimization
+_stadium_status_cache = {}
+
 @router.get("/status")
-def get_stadium_status(state: str = "pre_match"):
+def get_stadium_status(state: str = "pre_match", bypass_cache: bool = False):
     """
-    Returns simulated live congestion levels based on match timing:
-    - pre_match: High gate, high parking occupancy, low food court congestion
-    - live_match: Low gate, medium parking, high restroom and food court congestion
-    - exit: Extreme gate/transit congestion, low food court, high parking exit rate
+    Returns simulated live congestion levels based on match timing.
+    Uses in-memory caching to optimize server load and network efficiency.
     """
+    if not bypass_cache and state in _stadium_status_cache:
+        return _stadium_status_cache[state]
+        
     response_data = {}
     
-    # Random seed based on state string length to keep outputs somewhat stable but realistic
+    # Use a localized Random instance to avoid global state side-effects (e.g. breaking test runner seeds)
     seed_offset = len(state)
-    random.seed(seed_offset)
+    local_random = random.Random(seed_offset)
     
     # 1. Gates
     gates_list = []
@@ -73,8 +77,8 @@ def get_stadium_status(state: str = "pre_match"):
         else: # exit
             congestion = 95 if g["id"] in ["gate_1", "gate_2", "gate_4"] else 40
         
-        # Add random variability
-        congestion = min(100, max(5, congestion + random.randint(-10, 10)))
+        # Add random variability using local generator
+        congestion = min(100, max(5, congestion + local_random.randint(-10, 10)))
         wait_time = int(congestion * 0.4)  # wait time in minutes
         g_copy.update({"congestion": congestion, "wait_time_mins": wait_time})
         gates_list.append(g_copy)
@@ -91,7 +95,7 @@ def get_stadium_status(state: str = "pre_match"):
         else: # exit
             congestion = 10
         
-        congestion = min(100, max(5, congestion + random.randint(-15, 15)))
+        congestion = min(100, max(5, congestion + local_random.randint(-15, 15)))
         wait_time = int(congestion * 0.25)
         f_copy.update({"congestion": congestion, "wait_time_mins": wait_time})
         food_list.append(f_copy)
@@ -108,7 +112,7 @@ def get_stadium_status(state: str = "pre_match"):
         else: # exit
             congestion = 20
         
-        congestion = min(100, max(5, congestion + random.randint(-10, 10)))
+        congestion = min(100, max(5, congestion + local_random.randint(-10, 10)))
         wait_time = int(congestion * 0.15)
         r_copy.update({"congestion": congestion, "wait_time_mins": wait_time})
         restrooms_list.append(r_copy)
@@ -125,7 +129,7 @@ def get_stadium_status(state: str = "pre_match"):
         else: # exit
             occupancy = 40
         
-        occupancy = min(100, max(0, occupancy + random.randint(-5, 5)))
+        occupancy = min(100, max(0, occupancy + local_random.randint(-5, 5)))
         p_copy.update({"occupancy_percent": occupancy, "available_slots": int(p["total_slots"] * (1 - occupancy/100.0))})
         parking_list.append(p_copy)
     response_data["parking"] = parking_list
@@ -144,7 +148,7 @@ def get_stadium_status(state: str = "pre_match"):
         else: # exit
             congestion = 98 if t["type"] == "metro" else 85
         
-        congestion = min(100, max(5, congestion + random.randint(-5, 10)))
+        congestion = min(100, max(5, congestion + local_random.randint(-5, 10)))
         t_copy.update({"congestion": congestion, "frequency_mins": 3 if state == "exit" else 10})
         transit_list.append(t_copy)
     response_data["transit"] = transit_list
@@ -159,4 +163,6 @@ def get_stadium_status(state: str = "pre_match"):
         "match_info": "Mexico vs Italy (Group Stage)"
     }
     
+    # Save calculated values to cache
+    _stadium_status_cache[state] = response_data
     return response_data

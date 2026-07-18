@@ -79,12 +79,15 @@ def test_user_flow_integration():
     # 1. Register
     reg_payload = {
         "username": rand_username,
-        "password": "securepassword",
+        "password": "SecurePassword123!",
         "role": "Volunteer",
         "preferred_language": "es",
         "accessibility_needed": True
     }
+    print("GENERATED USERNAME:", rand_username)
     res_reg = client.post("/api/v1/auth/register", json=reg_payload)
+    if res_reg.status_code != 200:
+        print("REGISTRATION_FAILED_DETAIL:", res_reg.json())
     assert res_reg.status_code == 200
     reg_data = res_reg.json()
     assert reg_data["username"] == rand_username
@@ -96,7 +99,7 @@ def test_user_flow_integration():
     # 2. Login
     login_payload = {
         "username": rand_username,
-        "password": "securepassword"
+        "password": "SecurePassword123!"
     }
     res_login = client.post("/api/v1/auth/login", json=login_payload)
     assert res_login.status_code == 200

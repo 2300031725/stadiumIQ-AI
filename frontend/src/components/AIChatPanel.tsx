@@ -199,8 +199,12 @@ export const AIChatPanel: React.FC<ChatPanelProps> = ({
         </div>
       </div>
 
-      {/* Messages Window */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[300px]">
+      {/* Messages Window - Accessible dynamic log for screen readers */}
+      <div 
+        className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[300px]" 
+        aria-live="polite" 
+        role="log"
+      >
         {messages.map((m, idx) => (
           <div key={idx} className={`flex ${m.sender === 'user' ? 'justify-end' : m.sender === 'system' ? 'justify-center' : 'justify-start'}`}>
             <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-md leading-relaxed relative group ${
@@ -221,6 +225,7 @@ export const AIChatPanel: React.FC<ChatPanelProps> = ({
                   onClick={() => speakResponse(m.text)}
                   className="absolute bottom-1 right-2 opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-brand-gold p-1"
                   title="Read aloud"
+                  aria-label="Read response aloud"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
                 </button>
@@ -258,12 +263,13 @@ export const AIChatPanel: React.FC<ChatPanelProps> = ({
       <div className="p-3 bg-brand-dark/50 border-t border-white/5 flex gap-2">
         <button
           onClick={toggleListening}
-          className={`p-2 rounded-lg border flex items-center justify-center transition ${
+          className={`p-2 rounded-lg border flex items-center justify-center transition focus-visible:ring-2 focus-visible:ring-brand-gold outline-none ${
             isListening 
               ? 'bg-red-500/20 border-red-500/30 text-red-500 animate-pulse' 
-              : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-750'
+              : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-755'
           }`}
           title={isListening ? "Listening..." : "Speak command (Voice Assist)"}
+          aria-label={isListening ? "Stop listening to voice command" : "Start listening to voice command"}
         >
           {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
         </button>
@@ -274,12 +280,14 @@ export const AIChatPanel: React.FC<ChatPanelProps> = ({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
           placeholder={preferredLanguage === 'es' ? "Escribe un mensaje..." : preferredLanguage === 'fr' ? "Écrivez un message..." : "Type stadium queries..."}
-          className="flex-1 glass-input rounded-lg px-3 py-1.5 text-sm"
+          className="flex-1 glass-input rounded-lg px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-brand-gold outline-none"
+          aria-label="Stadium query message"
         />
 
         <button
           onClick={() => handleSend(input)}
-          className="p-2 bg-brand-gold hover:bg-yellow-600 text-brand-navy rounded-lg transition flex items-center justify-center font-bold"
+          className="p-2 bg-brand-gold hover:bg-yellow-600 text-brand-navy rounded-lg transition flex items-center justify-center font-bold focus-visible:ring-2 focus-visible:ring-brand-gold outline-none"
+          aria-label="Send message query"
         >
           <Send className="w-4 h-4" />
         </button>

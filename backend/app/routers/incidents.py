@@ -3,18 +3,23 @@ from fastapi import APIRouter, HTTPException, status
 from typing import Dict, Any, List
 from app.models import IncidentCreate, IncidentResponse
 from app.database import db_instance
+from app.security import sanitize_html
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
 @router.post("/report", response_model=IncidentResponse)
 async def report_incident(inc: IncidentCreate):
+    # Sanitize inputs to prevent script/HTML injection
+    sanitized_desc = sanitize_html(inc.description)
+    sanitized_loc = sanitize_html(inc.location_name)
+    
     new_id = f"inc_{int(datetime.datetime.utcnow().timestamp())}"
     incident_dict = {
         "_id": new_id,
-        "description": inc.description,
+        "description": sanitized_desc,
         "category": inc.category,
         "severity": inc.severity,
-        "location_name": inc.location_name,
+        "location_name": sanitized_loc,
         "lat": inc.lat,
         "lng": inc.lng,
         "status": "reported",

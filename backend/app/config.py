@@ -11,6 +11,12 @@ class Settings:
     SECRET_KEY: str = os.getenv("JWT_SECRET", "stadiumiq-ai-fifa-world-cup-2026-secret-key-super-secure")
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 1 week
+    ALLOWED_ORIGINS: list = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://localhost:8000",
+    ]
     
     # MongoDB
     MONGODB_URL: str = os.getenv("MONGO_URI", "mongodb://localhost:27017")

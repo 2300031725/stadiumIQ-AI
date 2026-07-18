@@ -1,7 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import auth, stadium, navigation, volunteers, incidents, ai
+from app.security import rate_limit_dependency
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -9,22 +10,22 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS configuration
+# CORS configuration - Load from settings for strict CORS compliance
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # For demo / local development
+    allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Include Routers
-app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(stadium.router, prefix=settings.API_V1_STR)
-app.include_router(navigation.router, prefix=settings.API_V1_STR)
-app.include_router(volunteers.router, prefix=settings.API_V1_STR)
-app.include_router(incidents.router, prefix=settings.API_V1_STR)
-app.include_router(ai.router, prefix=settings.API_V1_STR)
+# Include Routers with global sliding window rate limiter
+app.include_router(auth.router, prefix=settings.API_V1_STR, dependencies=[Depends(rate_limit_dependency)])
+app.include_router(stadium.router, prefix=settings.API_V1_STR, dependencies=[Depends(rate_limit_dependency)])
+app.include_router(navigation.router, prefix=settings.API_V1_STR, dependencies=[Depends(rate_limit_dependency)])
+app.include_router(volunteers.router, prefix=settings.API_V1_STR, dependencies=[Depends(rate_limit_dependency)])
+app.include_router(incidents.router, prefix=settings.API_V1_STR, dependencies=[Depends(rate_limit_dependency)])
+app.include_router(ai.router, prefix=settings.API_V1_STR, dependencies=[Depends(rate_limit_dependency)])
 
 @app.get("/")
 def read_root():

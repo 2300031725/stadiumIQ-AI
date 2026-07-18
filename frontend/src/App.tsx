@@ -26,7 +26,7 @@ export default function App() {
   // Settings & Accessibility
   const [preferredLanguage, setPreferredLanguage] = useState<string>('en');
   const [accessibilityNeeded, setAccessibilityNeeded] = useState<boolean>(false);
-
+  const [fontSize, setFontSize] = useState<string>('normal'); // normal, large, xlarge
   const [highContrast, setHighContrast] = useState<boolean>(false);
 
   // Stadium & Navigation states
@@ -294,7 +294,10 @@ export default function App() {
   }
 
   return (
-    <div className={`min-h-screen bg-brand-navy text-slate-100 flex flex-col font-sans ${highContrast ? 'contrast-125 saturate-150' : ''}`}>
+    <div 
+      className={`min-h-screen flex flex-col font-sans ${highContrast ? 'high-contrast-mode' : 'bg-brand-navy text-slate-100'}`}
+      style={{ fontSize: fontSize === 'xlarge' ? '18px' : fontSize === 'large' ? '16px' : '14px' }}
+    >
       
       {/* Header bar */}
       <header className="glass-panel border-b border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-4 z-[1001] sticky top-0">
@@ -339,9 +342,24 @@ export default function App() {
                   : 'bg-brand-dark/60 border-white/5 text-slate-400 hover:text-white'
               }`}
               title="Toggle Wheelchair Friendly routing"
+              aria-label="Toggle accessible routing"
             >
               <Accessibility className="w-3.5 h-3.5" />
               ♿ ADA Route
+            </button>
+
+            <button
+              onClick={() => {
+                if (fontSize === 'normal') setFontSize('large');
+                else if (fontSize === 'large') setFontSize('xlarge');
+                else setFontSize('normal');
+              }}
+              className="p-2 rounded-lg border text-[10px] font-bold bg-brand-dark/60 border-white/5 text-slate-400 hover:text-white transition flex items-center gap-1.5"
+              title="Adjust Font Size Scale"
+              aria-label="Adjust font size scale"
+            >
+              <span>A<sup>+</sup></span>
+              <span className="text-[8px] uppercase tracking-wider">{fontSize}</span>
             </button>
 
             <button
@@ -352,6 +370,7 @@ export default function App() {
                   : 'bg-brand-dark/60 border-white/5 text-slate-400 hover:text-white'
               }`}
               title="Toggle High Contrast Mode"
+              aria-label="Toggle high contrast mode"
             >
               <Eye className="w-3.5 h-3.5" />
             </button>

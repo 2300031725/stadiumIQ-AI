@@ -20,6 +20,8 @@ def verify_password(password: str, hashed_password: str) -> bool:
     except Exception:
         return False
 
+from app.security import validate_password_strength, sanitize_html
+
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 def create_access_token(data: dict):
@@ -31,8 +33,25 @@ def create_access_token(data: dict):
 
 @router.post("/register", response_model=Token)
 async def register(user_in: UserRegister):
+    # 1. Sanitize input username to protect against XSS
+    sanitized_username = sanitize_html(user_in.username)
+    if not sanitized_username or len(sanitized_username) < 3:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid username. HTML tags are not allowed."
+        )
+
+    # 2. Check password entropy/strength
+    try:
+        validate_password_strength(user_in.password)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+
     # Check if user already exists
-    existing = await db_instance.get_one("users", {"username": user_in.username})
+    existing = await db_instance.get_one("users", {"username": sanitized_username})
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -41,7 +60,7 @@ async def register(user_in: UserRegister):
     
     hashed_password = hash_password(user_in.password)
     user_dict = {
-        "username": user_in.username,
+        "username": sanitized_username,
         "hashed_password": hashed_password,
         "role": user_in.role,
         "preferred_language": user_in.preferred_language,

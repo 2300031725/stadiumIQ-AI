@@ -80,3 +80,60 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+/* WCAG High Contrast Accessibility Overrides */
+.high-contrast-mode {
+  background-color: #000000 !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+.high-contrast-mode .glass-panel,
+.high-contrast-mode .glass-card {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  border: 2px solid #ffffff !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.high-contrast-mode text,
+.high-contrast-mode span,
+.high-contrast-mode p,
+.high-contrast-mode h1,
+.high-contrast-mode h2,
+.high-contrast-mode h3,
+.high-contrast-mode h4,
+.high-contrast-mode label {
+  color: #ffffff !important;
+}
+
+.high-contrast-mode button {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+.high-contrast-mode button:hover,
+.high-contrast-mode button:focus {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  outline: 2px solid #f59e0b !important;
+}
+
+.high-contrast-mode input,
+.high-contrast-mode select,
+.high-contrast-mode textarea {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+/* Keyboard Focus outline indicator */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #f59e0b !important;
+  outline-offset: 2px !important;
+}

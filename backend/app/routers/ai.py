@@ -120,7 +120,7 @@ def local_semantic_assistant(query: AIQuery, rag_context: str, congestion_status
             )
 
     # 2. Gate Congestion
-    if "gate" in msg or "exit" in msg:
+    if any(k in msg for k in ["gate", "exit", "puerta", "salida", "porte", "بوابة", "مخرج", "गेट", "निकास"]):
         gates = congestion_status.get("gates", [])
         less_congested = min(gates, key=lambda g: g["congestion"])
         
@@ -139,7 +139,7 @@ def local_semantic_assistant(query: AIQuery, rag_context: str, congestion_status
         return f"Live Gate Congestion Status:\n{gate_info}\n\n**Recommendation:** {rec}"
 
     # 3. Vegetarian Food
-    if "vegetarian" in msg or "veg" in msg or "food" in msg:
+    if any(k in msg for k in ["vegetarian", "veg", "food", "vegetariana", "comida", "végétarien", "nourriture", "शाकाहारी", "भोजन", "نباتي", "طعام"]):
         veg_spots = [f for f in STADIUM_METRICS["food_courts"] if f["vegetarian"]]
         spots_str = "\n".join([f"- **{v['name']}**: Wait time ~5 mins (Vegetarian & Eco-Friendly Refill Friendly)" for v in veg_spots])
         
@@ -154,7 +154,7 @@ def local_semantic_assistant(query: AIQuery, rag_context: str, congestion_status
         return f"Here are the vegetarian food outlets inside the stadium:\n{spots_str}\n\n*Note: Curry Corner is 100% plant-based.*"
 
     # 4. Seat Navigation
-    if "seat" in msg or "reach my seat" in msg or "section" in msg:
+    if any(k in msg for k in ["seat", "section", "asiento", "siège", "सीट", "مقعد"]):
         if accessibility:
             rec = "Please head towards **Gate 5 (VIP/ADA Gate)**. From there, take the East Elevators to Level 2, turn left and locate Section 112, Row F. This avoids all stairs."
         else:
@@ -167,7 +167,7 @@ def local_semantic_assistant(query: AIQuery, rag_context: str, congestion_status
         return f"Navigation to seat (Section 112, Row F):\n{rec}"
 
     # 5. Sustainability
-    if "water" in msg or "refill" in msg or "recycle" in msg or "sustainability" in msg:
+    if any(k in msg for k in ["water", "refill", "recycle", "sustainability", "agua", "recarga", "eau", "recharger", "पानी", "ماء", "إعادة"]):
         if lang == "es":
             return (
                 "🌱 **Asistente de Sostenibilidad:**\n"

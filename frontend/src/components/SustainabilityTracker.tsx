@@ -1,23 +1,13 @@
 import React, { useState } from 'react';
 import { Leaf, Droplet, Calculator, Compass } from 'lucide-react';
+import { calculateCarbonEmissions, calculateCarbonOffset } from '../utils/sustainability';
 
 export const SustainabilityTracker: React.FC = () => {
   const [distance, setDistance] = useState<number>(5);
   const [transitMode, setTransitMode] = useState<string>('metro');
   
-  // Emission factors: kg of CO2 per km per passenger
-  const emissionFactors: Record<string, number> = {
-    walk: 0,
-    metro: 0.028,
-    bus: 0.068,
-    rideshare: 0.170,
-    car: 0.220
-  };
-
-  const currentEmissions = distance * (emissionFactors[transitMode] || 0);
-  // Car baseline comparison to calculate savings
-  const carEmissions = distance * emissionFactors.car;
-  const savedEmissions = Math.max(0, carEmissions - currentEmissions);
+  const currentEmissions = calculateCarbonEmissions(distance, transitMode);
+  const savedEmissions = calculateCarbonOffset(distance, transitMode);
 
   return (
     <div className="rounded-2xl border border-brand-dark/30 overflow-hidden glass-panel p-4 shadow-xl flex flex-col gap-4 text-xs">
